@@ -1,0 +1,8 @@
+**
+!Dockerfile
+!target/
+target/*
+!target/app-all.jar
+!scripts/
+scripts/*
+!scripts/init-db.sh
