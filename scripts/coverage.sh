@@ -2,4 +2,4 @@
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-exec ./mvnw -B -ntp clean verify
+exec sh ./mvnw -B -ntp clean verify

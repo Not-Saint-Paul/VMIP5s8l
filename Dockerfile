@@ -6,6 +6,6 @@ COPY target/app-all.jar target/app-all.jar
 COPY scripts/init-db.sh scripts/
 
 USER 10001:10001
-RUN ./scripts/init-db.sh
+RUN bash ./scripts/init-db.sh
 
 ENTRYPOINT ["java", "-jar", "target/app-all.jar"]

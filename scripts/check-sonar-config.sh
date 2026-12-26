@@ -8,3 +8,10 @@ if [[ ! "$SONAR_ORGANIZATION" =~ ^[A-Za-z0-9_.-]+$ || ! "$SONAR_PROJECT_KEY" =~ 
   printf 'Проверьте ключи организации и проекта SonarCloud.\n' >&2
   exit 1
 fi
+
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+if [[ ! -r sonar-project.properties || ! -d target/classes || ! -s target/site/jacoco/jacoco.xml ]] ||
+  ! compgen -G 'target/sonar-libs/*.jar' >/dev/null; then
+  printf 'Для анализа SonarCloud выполните bash ./scripts/coverage.sh.\n' >&2
+  exit 1
+fi

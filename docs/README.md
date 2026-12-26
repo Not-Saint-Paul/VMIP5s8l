@@ -6,7 +6,7 @@
 
 ## Сборка и запуск
 
-Нужны JDK 17 или новее и доступ к Maven Central при первой сборке. Maven Wrapper закрепляет Maven 3.9.16. В Windows сборка доступна через `mvnw.cmd`, а для Bash-скриптов и полного прогона подойдёт WSL.
+Нужны JDK 17 или новее и доступ к Maven Central при первой сборке. Maven Wrapper закрепляет Maven 3.9.16. В IntelliJ IDEA откройте корневой `pom.xml` как проект Maven и дождитесь импорта. В Windows сборка доступна через `mvnw.cmd`, а полный прогон со скриптами можно выполнить в Git Bash или WSL.
 
 ```bash
 ./mvnw clean package
@@ -14,7 +14,7 @@ java -jar target/app-all.jar --login alice --password qwerty --action read --res
 echo $?
 ```
 
-Первый запуск создаёт `data/access.mv.db` и учебные записи. Запрос выше возвращает `0`; справку выводит `./scripts/run.sh --help`. Команда `./scripts/init-db.sh` выполняет миграции отдельно. Путь к другой базе задаётся через `LAB_DB_PATH` без расширения `.mv.db`. Журнал ведётся в `logs/access.log`, путь можно задать через `LAB_LOG_FILE`.
+Первый запуск создаёт `data/access.mv.db` и учебные записи. Запрос выше возвращает `0`; справку выводит `bash ./scripts/run.sh --help`. Команда `bash ./scripts/init-db.sh` выполняет миграции отдельно. Путь к другой базе задаётся через `LAB_DB_PATH` без расширения `.mv.db`. Журнал ведётся в `logs/access.log`, путь можно задать через `LAB_LOG_FILE`.
 
 ## Модель и репозитории
 
@@ -48,14 +48,14 @@ SQL-файлы находятся в `src/main/resources/db/migration/`. Flyway 
 ./mvnw clean verify
 ```
 
-JUnit проверяет работу сценария доступа, запись через ORM, миграцию прежней схемы и повторное применение версий. Maven `verify` добавляет запуск упакованного CLI и отчёт JaCoCo. Расширенные проверки CLI доступны через `./scripts/check-cli.sh --full` после сборки.
+JUnit проверяет работу сценария доступа, запись через ORM, миграцию прежней схемы и повторное применение версий. Maven `verify` добавляет запуск упакованного CLI и отчёт JaCoCo. Расширенные проверки CLI доступны через `bash ./scripts/check-cli.sh --full` после сборки.
 
 [CI](../.github/workflows/ci.yml) и [CD](../.github/workflows/cd.yml) используют Maven Wrapper. CD проверяет образ с H2 и публикует JAR с миграциями. Скачанный из релиза `app-all.jar` запускается командой `java -jar` с теми же аргументами.
 
 ```bash
-./scripts/build.sh
+bash ./scripts/build.sh
 docker build -t kotlin-access:local .
-./scripts/docker-smoke.sh kotlin-access:local
+bash ./scripts/docker-smoke.sh kotlin-access:local
 ```
 
 Настройки SonarCloud, Docker Hub и Telegram остаются в GitHub Actions. [Инструкция для SonarCloud](04-sonarcloud-integration.md)

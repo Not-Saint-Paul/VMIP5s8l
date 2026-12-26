@@ -12,7 +12,7 @@ esac
 
 app_jar=target/app-all.jar
 if [[ ! -f "$app_jar" ]]; then
-  printf 'Сначала соберите приложение командой ./scripts/build.sh.\n' >&2
+  printf 'Сначала соберите приложение командой bash ./scripts/build.sh.\n' >&2
   exit 1
 fi
 
@@ -20,10 +20,13 @@ check_imports() {
   local layer="$1"
   local forbidden="$2"
   local folder="src/main/kotlin/lab1/$layer"
-  if grep -rE --include='*.kt' "^import ($forbidden)" "$folder"; then
-    printf 'FAIL: недопустимая зависимость в пакете %s\n' "$layer" >&2
-    exit 1
-  fi
+  local status=0
+  grep -rE --include='*.kt' "^[[:space:]]*import[[:space:]]+($forbidden)" "$folder" || status=$?
+  case "$status" in
+    0) printf 'FAIL: недопустимая зависимость в пакете %s\n' "$layer" >&2; exit 1 ;;
+    1) ;;
+    *) printf 'FAIL: не удалось проверить импорты в %s\n' "$folder" >&2; exit "$status" ;;
+  esac
 }
 check_imports domain 'lab1\.(application|infrastructure|presentation)|org\.springframework\.|java\.|kotlinx\.'
 check_imports application 'lab1\.(infrastructure|presentation)|java\.|kotlinx\.'
@@ -160,7 +163,7 @@ parallel=false
 if [[ "$full" == true ]]; then
   apply_sql "$seed" "UPDATE access_resources SET max_volume = 7 WHERE resource_path = 'A.B.C';"
   check 8 'лимит берётся из файла после изменения SQL' "${alice[@]}" -a read -r A.B.C -v 10
-  LAB_LOG_FILE="$PWD/$stage/init.log" ./scripts/init-db.sh
+  LAB_LOG_FILE="$PWD/$stage/init.log" bash ./scripts/init-db.sh
   check 8 'повторная инициализация сохраняет изменённый лимит' "${alice[@]}" -a read -r A.B.C -v 10
 fi
 
